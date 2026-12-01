@@ -16,7 +16,8 @@ from pathlib import Path
 import pymysql
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "erd"
+SLIDES = os.environ.get("ERD_SLIDES") == "1"   # 발표용: 다른 영역 참조(점선 상자)·타입 생략, 글자 크게, docs/erd/slides/
+OUT = ROOT / "docs" / "erd" / "slides" if SLIDES else ROOT / "docs" / "erd"
 DB = os.environ.get("DB_NAME", "si_pms")
 FONT = "Apple SD Gothic Neo"
 
@@ -75,6 +76,9 @@ def node(t, detail, color, ghost=False):
             ty = ty if len(ty) < 22 else ty[:20] + "…)"
             name = f'<B>{esc(c["c"])}</B>' if c["k"] == "PRI" else esc(c["c"])
             nn = "" if c["n"] == "YES" else " ●"
+            if SLIDES:  # 발표용: 컬럼명과 키 표시만
+                rows += f'<TR><TD ALIGN="LEFT"><FONT POINT-SIZE="11" COLOR="#2b4fd6">{mark.strip():<6}</FONT> {name}</TD></TR>'
+                continue
             rows += (f'<TR><TD ALIGN="LEFT"><FONT POINT-SIZE="9" COLOR="#2b4fd6">{mark.strip():<6}</FONT> {name}'
                      f'<FONT POINT-SIZE="9" COLOR="#777777">  {esc(ty)}{nn}</FONT></TD></TR>')
     style = ' STYLE="dashed"' if ghost else ""
@@ -120,8 +124,8 @@ def category(sup, lr):
 
 def render(name, body, rankdir="LR", extra=""):
     dot = f'''digraph "{name}" {{
-  graph [rankdir={rankdir}, fontname="{FONT}", fontsize=13, bgcolor="white", nodesep=0.35, pad=0.3, splines=true, newrank=true{extra or ", ranksep=0.9"}];
-  node  [shape=plaintext, fontname="{FONT}", fontsize=11];
+  graph [rankdir={rankdir}, fontname="{FONT}", fontsize=13, bgcolor="white", nodesep={0.5 if SLIDES else 0.35}, pad=0.3, splines=true, newrank=true{extra or ", ranksep=0.9"}];
+  node  [shape=plaintext, fontname="{FONT}", fontsize={14 if SLIDES else 11}];
   edge  [fontname="{FONT}", fontsize=9];
 {body}
 }}'''
@@ -130,7 +134,7 @@ def render(name, body, rankdir="LR", extra=""):
     for fmt in ("svg", "png"):
         args = ["dot", f"-T{fmt}", "-o", str(OUT / f"{name}.{fmt}")]
         if fmt == "png":
-            args.insert(1, "-Gdpi=144")
+            args.insert(1, "-Gdpi=200" if SLIDES else "-Gdpi=144")
         subprocess.run(args, input=dot.encode(), check=True)
     print("wrote", OUT / f"{name}.png")
 
@@ -154,24 +158,34 @@ for key, title, color, ts in AREAS:
     body += ["    " + node(t, False, color) for t in ts]
     body += ["    " + x for sup in SUBTYPES if sup in ts for x in category(sup, lr=False)]
     body.append("  }")
-body += ["  " + edge(f) for f in FKS]
+cross = [f for f in FKS if AREA_OF[f["t"]] != AREA_OF[f["rt"]]]
+# 발표용은 영역 안의 관계만 그린다 (영역을 가로지르는 선이 그림을 어지럽히므로, 영역 간 관계는 영역별 장에서 설명)
+body += ["  " + edge(f) for f in FKS if not (SLIDES and f in cross)]
 # 배치용 보이지 않는 연결: 시나리오 A·B 영역을 기본 영역 아래 줄에 놓아 가로 길이를 줄인다 (관계 아님)
 body += ['  "grade_history" -> "change_request" [style=invis, weight=4];',
          '  "employee_skill" -> "training_course" [style=invis, weight=4];',
          '  "assignment" -> "evaluation" [style=invis, weight=4];',
          '  "assignment" -> "eval_type_weight" [style=invis];',
-         '  "assignment" -> "eval_item" [style=invis];',
-         '  "client_contact" -> "lg_a" [style=invis];']
-body.append(legend)
+         '  "assignment" -> "eval_item" [style=invis];']
+if SLIDES:
+    body.insert(0, f'  label="SI-PMS 테이블 {len(TCOM)}개 · 5개 영역  (영역 간 관계 {len(cross)}개는 영역별 장에서)"; labelloc=t; fontsize=18;')
+else:
+    body += ['  "client_contact" -> "lg_a" [style=invis];', legend]
 render("00_overview", "\n".join(body), rankdir="TB", extra=", ranksep=0.65")
 
 # 2) 영역별 상세: 해당 영역 테이블은 속성 포함, 다른 영역 참조 테이블은 점선 상자
 for key, title, color, ts in AREAS:
     related = [f for f in FKS if f["t"] in ts or f["rt"] in ts]
+    if SLIDES:  # 발표용: 다른 영역 테이블(점선 상자)과 그쪽으로 가는 선은 생략하고 개수만 제목에
+                n_cross = sum(1 for f in related if f["t"] not in ts or f["rt"] not in ts)
+                related = [f for f in related if f["t"] in ts and f["rt"] in ts]
     ghosts = sorted({x for f in related for x in (f["t"], f["rt"]) if x not in ts})
     sups = [s for s in SUBTYPES if s in ts]
     note = SUB_NOTE if sups else ""
-    body = [f'  label="{title}  (실선: 이 영역 · 점선: 다른 영역){note}"; labelloc=t; fontsize=15;']
+    if SLIDES:
+        body = [f'  label="{title}  (테이블 {len(ts)}개 · 다른 영역과의 관계 {n_cross}개 생략){note}"; labelloc=t; fontsize=18;']
+    else:
+        body = [f'  label="{title}  (실선: 이 영역 · 점선: 다른 영역){note}"; labelloc=t; fontsize=15;']
     body += ["  " + node(t, True, color) for t in ts]
     body += ["  " + node(t, False, dict((a, c) for a, _, c, _ in AREAS)[AREA_OF[t]], ghost=True) for t in ghosts]
     body += ["  " + edge(f) for f in related]
@@ -180,6 +194,8 @@ for key, title, color, ts in AREAS:
     render(f"{idx:02d}_{key}", "\n".join(body))
 
 # 3) 전체 상세: 28개 테이블을 속성까지 모두 한 장에 (영역별 묶음). 보고서에 ERD 한 장으로 붙일 때 사용
+if SLIDES:
+    raise SystemExit(0)   # 발표용은 개요 + 영역별 5장이면 충분
 body = [f'  label="SI-PMS 전체 ERD — 테이블 {len(TCOM)}개 · 외래키 {len(FKS) + len(SUB_FKS)}개 (IE 표기){SUB_NOTE}"; labelloc=t; fontsize=16;']
 for key, title, color, ts in AREAS:
     body.append(f'  subgraph cluster_{key} {{ label="{title}"; style="rounded,filled"; fillcolor="{color}55"; color="{color}"; fontsize=14;')
