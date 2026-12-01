@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}인센티브 산정{% endblock %}
 {% block content %}
-<div class="toolbar"><h1>인센티브 지급 기초자료 <span class="muted small">— 데모 시나리오 5</span></h1>
+<div class="toolbar"><h1>인센티브 지급 기초자료</h1>
 <form method="get" class="inline"><select name="year" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {{ 'selected' if y==year }}>{{ y }}년 종료 프로젝트</option>{% endfor %}</select></form></div>
 <div class="card"><p class="muted small">개인별 연간 평균 종합점수 → 등급(S 150% / A 100% / B 50% / C 0%) × 기준액 100만원 × 참여 프로젝트 수 = 지급 권고액 (정책 파라미터는 조정 가능)</p>
 <table><thead><tr><th>#</th><th>사번</th><th>이름</th><th>등급</th><th class="right">프로젝트 수</th><th class="right">평균 종합점수</th><th class="center">S/A/B/C</th><th class="right">PM 추천</th><th>최종 등급</th><th class="right">지급 권고액</th></tr></thead><tbody>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="'Apple SD Gothic Neo', system-ui, sans-serif" role="img" aria-label="데모 1 질의 응답 시간: 인덱스 없음, 복합 인덱스, 커버링 인덱스 비교">
+<rect width="760" height="380" fill="#fcfcfb"/>
+<text x="56" y="24" font-size="15" font-weight="600" fill="#0b0b0b">데모 1 질의 응답 시간 (ms, 낮을수록 빠름)</text>
+<text x="56" y="43" font-size="11.5" fill="#52514e">투입 100만 건 · 조건별 5회 실행 중앙값 · 막대 위 숫자는 커버링 인덱스의 값과 인덱스 없음 대비 배수</text>
+<rect x="56" y="54" width="12" height="12" rx="2" fill="#2a78d6"/><text x="73" y="64.5" font-size="11.5" fill="#52514e">A. 인덱스 없음</text>
+<rect x="164.8" y="54" width="12" height="12" rx="2" fill="#eb6834"/><text x="181.8" y="64.5" font-size="11.5" fill="#52514e">B. 복합 인덱스 (end_date, start_date)</text>
+<rect x="462.2" y="54" width="12" height="12" rx="2" fill="#1baf7a"/><text x="479.2" y="64.5" font-size="11.5" fill="#52514e">C. 커버링 인덱스 (채택)</text>
+<line x1="56" x2="740" y1="322.0" y2="322.0" stroke="#c3c2b7" stroke-width="1"/><text x="48" y="326.0" font-size="11" text-anchor="end" fill="#898781">0</text>
+<line x1="56" x2="740" y1="260.0" y2="260.0" stroke="#e1e0d9" stroke-width="1"/><text x="48" y="264.0" font-size="11" text-anchor="end" fill="#898781">50</text>
+<line x1="56" x2="740" y1="198.0" y2="198.0" stroke="#e1e0d9" stroke-width="1"/><text x="48" y="202.0" font-size="11" text-anchor="end" fill="#898781">100</text>
+<line x1="56" x2="740" y1="136.0" y2="136.0" stroke="#e1e0d9" stroke-width="1"/><text x="48" y="140.0" font-size="11" text-anchor="end" fill="#898781">150</text>
+<line x1="56" x2="740" y1="74.0" y2="74.0" stroke="#e1e0d9" stroke-width="1"/><text x="48" y="78.0" font-size="11" text-anchor="end" fill="#898781">200</text>
+<path d="M132.0,322.0 V126.6 Q132.0,122.6 136.0,122.6 H152.0 Q156.0,122.6 156.0,126.6 V322.0 Z" fill="#2a78d6"/>
+<path d="M158.0,322.0 V272.8 Q158.0,268.8 162.0,268.8 H178.0 Q182.0,268.8 182.0,272.8 V322.0 Z" fill="#eb6834"/>
+<path d="M184.0,322.0 V276.0 Q184.0,272.0 188.0,272.0 H204.0 Q208.0,272.0 208.0,276.0 V322.0 Z" fill="#1baf7a"/>
+<text x="214.0" y="276.0" font-size="11.5" fill="#0b0b0b"><tspan font-weight="600">40.3</tspan> · 4.0배</text>
+<text x="170.0" y="342" font-size="12" text-anchor="middle" fill="#0b0b0b">기준일 2026-06-01</text><text x="170.0" y="359" font-size="11" text-anchor="middle" fill="#898781">최근 시점</text>
+<path d="M360.0,322.0 V105.3 Q360.0,101.3 364.0,101.3 H380.0 Q384.0,101.3 384.0,105.3 V322.0 Z" fill="#2a78d6"/>
+<path d="M386.0,322.0 V109.5 Q386.0,105.5 390.0,105.5 H406.0 Q410.0,105.5 410.0,109.5 V322.0 Z" fill="#eb6834"/>
+<path d="M412.0,322.0 V228.4 Q412.0,224.4 416.0,224.4 H432.0 Q436.0,224.4 436.0,228.4 V322.0 Z" fill="#1baf7a"/>
+<text x="442.0" y="228.4" font-size="11.5" fill="#0b0b0b"><tspan font-weight="600">78.7</tspan> · 2.3배</text>
+<text x="398.0" y="342" font-size="12" text-anchor="middle" fill="#0b0b0b">기준일 2020-06-01</text><text x="398.0" y="359" font-size="11" text-anchor="middle" fill="#898781">중간 시점</text>
+<path d="M588.0,322.0 V97.0 Q588.0,93.0 592.0,93.0 H608.0 Q612.0,93.0 612.0,97.0 V322.0 Z" fill="#2a78d6"/>
+<path d="M614.0,322.0 V96.8 Q614.0,92.8 618.0,92.8 H634.0 Q638.0,92.8 638.0,96.8 V322.0 Z" fill="#eb6834"/>
+<path d="M640.0,322.0 V165.3 Q640.0,161.3 644.0,161.3 H660.0 Q664.0,161.3 664.0,165.3 V322.0 Z" fill="#1baf7a"/>
+<text x="670.0" y="165.3" font-size="11.5" fill="#0b0b0b"><tspan font-weight="600">129.6</tspan> · 1.4배</text>
+<text x="626.0" y="342" font-size="12" text-anchor="middle" fill="#0b0b0b">기준일 2012-06-01</text><text x="626.0" y="359" font-size="11" text-anchor="middle" fill="#898781">과거 시점</text>
+</svg>

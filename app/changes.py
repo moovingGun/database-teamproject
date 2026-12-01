@@ -135,7 +135,7 @@ def apply(cr_id):
 @executive_required
 def report():
     status = request.args.get("status", "")
-    # [데모 시나리오 S7] 프로젝트별 변경요청 처리 현황 (미검토·미동의·미반영 요청 포함)
+    # [데모 2] 프로젝트별 변경요청 처리 현황 (미검토·미동의·미반영 요청 포함)
     rows = db.query(f"""SELECT * FROM v_change_request {"WHERE status = %s" if status else ""}
                         ORDER BY project_code, cr_no""", (status,) if status else None)
     counts = {r["status"]: r["cnt"] for r in db.query("SELECT status, COUNT(*) AS cnt FROM change_request GROUP BY status")}

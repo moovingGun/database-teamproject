@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}시점별 투입 현황{% endblock %}
 {% block content %}
-<div class="toolbar"><h1>시점별 투입 현황 <span class="muted small">— 대표 데모 시나리오 2 (성능 실험 대상 질의)</span></h1>
+<div class="toolbar"><h1>시점별 투입 현황 <span class="muted small">— 데모 1 · 대표 시나리오 (성능 향상 기법 적용)</span></h1>
 <form method="get" class="inline"><div><label>기준 일자</label><input type="date" name="date" value="{{ d }}"></div><button type="submit">조회</button></form></div>
 <p class="muted">{{ d }} 기준 투입 {{ total }}건 · 프로젝트 {{ projects|length }}개</p>
 {% for pid, g in projects.items() %}

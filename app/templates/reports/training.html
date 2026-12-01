@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}교육 이수 현황{% endblock %}
 {% block content %}
-<div class="toolbar"><h1>역량 개선·교육 이수 현황 <span class="muted small">— 조별 특화 시나리오 B · 데모 시나리오 S8</span></h1>
+<div class="toolbar"><h1>역량 개선·교육 이수 현황 <span class="muted small">— 조별 특화 시나리오 B</span></h1>
 <form method="get" class="inline"><select name="status" onchange="this.form.submit()"><option value="">전체 상태</option>{% for k,v in plan_ko.items() %}<option value="{{ k }}" {{ 'selected' if status==k }}>{{ v }} ({{ counts.get(k, 0) }})</option>{% endfor %}</select></form></div>
 <div class="grid kpi">{% for k,v in plan_ko.items() %}<div class="card"><div class="num">{{ counts.get(k, 0) }}</div><div class="lbl">{{ v }}</div></div>{% endfor %}</div>
 <h2>직원별 평가 결과와 교육 계획</h2>

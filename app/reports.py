@@ -1,4 +1,4 @@
-"""대시보드 및 경영진 리포트 (데모 시나리오 1·2·4·5 의 SQL 과 동일)"""
+"""대시보드 및 경영진 리포트 (시점별 투입 현황 = 데모 1 의 SQL 과 동일)"""
 from datetime import date
 
 from flask import Blueprint, render_template, request, session
@@ -8,7 +8,7 @@ from .auth import executive_required, login_required
 
 bp = Blueprint("reports", __name__)
 
-# [데모 시나리오 2 - 대표 시나리오 / 성능 실험 대상] 특정 시점의 프로젝트별 투입 인력·직무
+# [데모 1 - 대표 시나리오 / 성능 실험 대상] 특정 시점의 프로젝트별 투입 인력·직무
 SQL_STAFFING_AT = """
 SELECT p.project_id, p.project_code, p.project_name, p.status AS project_status, c.client_name,
        e.emp_id, e.emp_no, e.emp_name, d.skill_grade, r.role_name, r.sort_order,
@@ -38,7 +38,7 @@ def index():
                         WHERE a.emp_id = d.emp_id AND CURDATE() BETWEEN a.start_date AND a.end_date), 0) < 100) AS available,
                    (SELECT COUNT(*) FROM evaluation WHERE eval_type = 'CUSTOMER' AND status = 'REQUESTED') AS cust_pending,
                    (SELECT COUNT(*) FROM change_request WHERE status = 'REVIEWING') AS cr_pending""", one=True)
-        # [데모 시나리오 1] 진행 중 프로젝트별 현재 투입 현황 (프로젝트 ⋈ 발주처 ⋈ 투입 ⋈ 직원 ⋈ 직무)
+        # 진행 중 프로젝트별 현재 투입 현황 (프로젝트 ⋈ 발주처 ⋈ 투입 ⋈ 직원 ⋈ 직무)
         staffing = db.query("""
             SELECT p.project_id, p.project_code, p.project_name, c.client_name, p.start_date, p.end_date,
                    COUNT(a.assignment_id) AS headcount,
@@ -91,7 +91,7 @@ def staffing():
 def evaluations():
     project_id = request.args.get("project_id", type=int)
     projects = db.query("SELECT project_id, project_code, project_name FROM project WHERE status = 'COMPLETED' ORDER BY end_date DESC")
-    # [데모 시나리오 4] 프로젝트별 피평가자 평가 종합 (고객/PM/동료 가중 평균 → 인센티브 등급)
+    # 프로젝트별 피평가자 평가 종합 (고객/PM/동료 가중 평균 → 인센티브 등급)
     rows = db.query(f"""
         SELECT s.*, e.emp_no, e.emp_name, d.skill_grade, p.project_code, p.project_name, p.end_date
           FROM v_project_eval_summary s
@@ -131,7 +131,7 @@ def evaluations():
 def incentive():
     year = request.args.get("year", type=int) or date.today().year
     years = db.query("SELECT DISTINCT YEAR(COALESCE(actual_end_date, end_date)) AS y FROM project WHERE status = 'COMPLETED' ORDER BY y DESC")
-    # [데모 시나리오 5] 연도별 인센티브 산정 기초자료 (종료 프로젝트 평가 종합 → 개인별 평균·등급·지급 권고액)
+    # 연도별 인센티브 산정 기초자료 (종료 프로젝트 평가 종합 → 개인별 평균·등급·지급 권고액)
     rows = db.query("""
         SELECT e.emp_id, e.emp_no, e.emp_name, d.skill_grade,
                COUNT(*) AS project_cnt,
