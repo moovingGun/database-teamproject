@@ -130,7 +130,7 @@ def detail(emp_id):
         abort(404)
     skills = db.query("""SELECT es.*, s.skill_name, s.category FROM employee_skill es JOIN skill s ON s.skill_id = es.skill_id
                          WHERE es.emp_id = %s ORDER BY es.proficiency DESC, s.skill_name""", (emp_id,))
-    # [데모 시나리오 3] 개인별 경력(프로젝트 참여 이력)
+    # 개인별 경력(프로젝트 참여 이력)
     career = db.query("""SELECT * FROM v_assignment_detail WHERE emp_id = %s ORDER BY start_date DESC""", (emp_id,))
     evals = db.query("""SELECT s.*, p.project_code, p.project_name, p.end_date
                           FROM v_project_eval_summary s JOIN project p ON p.project_id = s.project_id

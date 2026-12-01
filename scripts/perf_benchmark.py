@@ -1,5 +1,5 @@
 """
-성능 향상 기법 실험: 대표 시나리오 S2 (특정 시점 투입 현황 - 기간 범위 검색)
+성능 향상 기법 실험: 대표 시나리오 = 데모 1 (특정 시점 투입 현황 - 기간 범위 검색)
 
   .venv/bin/python scripts/perf_benchmark.py [--rows 1000000] [--skip-load] [--keep]
 

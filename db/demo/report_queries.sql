@@ -1,7 +1,8 @@
 -- =====================================================================
---  데모 시나리오 질의 S1~S8 (모두 2개 이상 테이블 조인)  -  docs/05_데모시나리오.md 와 동일
---  실행: docker exec -i si_pms_db mysql -uroot -proot1234 --default-character-set=utf8mb4 si_pms < db/demo/demo_scenarios.sql
---  * 시나리오 2 가 대표 시나리오이며 성능 향상 기법(인덱스) 실험 대상 (scripts/perf_benchmark.py)
+--  화면용 조회 질의 6개 (데모 시나리오 아님 — 참고용)
+--  최종 데모 시나리오 2개는 db/demo/demo_scenarios.sql 에 있다. 아래는 웹 화면이 쓰는 나머지 조회 질의로,
+--  설계 보고(11/09) 때 S1·S3~S6·S8 로 부르던 것을 번호 그대로 옮겼다.
+--  실행: docker exec -i si_pms_db mysql -t -uroot -proot1234 --default-character-set=utf8mb4 si_pms < db/demo/report_queries.sql
 -- =====================================================================
 SET NAMES utf8mb4;
 USE si_pms;
@@ -24,25 +25,6 @@ SELECT p.project_code, p.project_name, c.client_name,
  WHERE p.status = 'IN_PROGRESS'
  GROUP BY p.project_id, p.project_code, p.project_name, c.client_name
  ORDER BY p.start_date;
-
--- ---------------------------------------------------------------------
--- [S2] ★ 대표 시나리오 ★ 과거 특정 시점(예: 2025-06-01)에 누가 어느 프로젝트에 어떤 직무로 투입되어 있었는가
---      assignment ⋈ project ⋈ client ⋈ employee ⋈ developer ⋈ job_role   (6개 테이블)
---      → 투입 기간 범위 검색: idx_assignment_period(end_date, start_date) 인덱스 효과 실험
--- ---------------------------------------------------------------------
-SET @as_of := '2025-06-01';
-SELECT CONCAT('[S2] ', @as_of, ' 시점 투입 현황') AS scenario;
-SELECT p.project_code, p.project_name, c.client_name,
-       e.emp_no, e.emp_name, d.skill_grade, r.role_name,
-       a.start_date, a.end_date, a.participation_rate
-  FROM assignment a
-  JOIN project   p ON p.project_id = a.project_id
-  JOIN client    c ON c.client_id  = p.client_id
-  JOIN employee  e ON e.emp_id     = a.emp_id
-  JOIN developer d ON d.emp_id     = a.emp_id
-  JOIN job_role  r ON r.role_id    = a.role_id
- WHERE a.start_date <= @as_of AND a.end_date >= @as_of
- ORDER BY p.project_code, r.sort_order, e.emp_name;
 
 -- ---------------------------------------------------------------------
 -- [S3] 개인별 경력관리: 특정 개발자(pm01)의 프로젝트 참여 이력 + 보유 기술 + 총 경력
@@ -152,29 +134,6 @@ SELECT e.emp_no, e.emp_name, d.skill_grade, es.proficiency, es.years_used,
 -- =====================================================================
 --  조별 특화 시나리오 데모
 -- =====================================================================
--- ---------------------------------------------------------------------
--- [S7] 시나리오 A: 프로젝트별 변경요청 처리 현황 — 최신 검토안, 내부 승인, 고객 동의, 반영 전후 값
---      change_request ⋈ project ⋈ client ⋈ client_contact ⋈ employee(PM) ⋈ change_review(최신 차수)
---      ⟕ employee(결정자) ⟕ client_contact(동의자) ⟕ change_history ⟕ employee(반영자)   (10개 테이블)
---      아직 검토·동의·반영되지 않은 요청도 LEFT JOIN 으로 함께 출력
--- ---------------------------------------------------------------------
-SELECT '[S7] 변경요청 처리 현황 (최신 검토안 기준)' AS scenario;
-SELECT cr.cr_no, p.project_code, c.client_name, cc.contact_name AS requested_by, cr.title, cr.status,
-       rv.version_no, rv.proposed_end_date, rv.additional_amount,
-       rv.decision, ex.emp_name AS decided_by, rv.consent, ccs.contact_name AS consent_by,
-       h.before_end_date, h.after_end_date, h.before_amount, h.after_amount, ap.emp_name AS applied_by
-  FROM change_request cr
-  JOIN project  p  ON p.project_id = cr.project_id
-  JOIN client   c  ON c.client_id  = p.client_id
-  JOIN client_contact cc ON cc.contact_id = cr.contact_id
-  JOIN employee pm ON pm.emp_id = cr.received_by_emp_id
-  LEFT JOIN change_review rv ON rv.cr_id = cr.cr_id
-        AND rv.version_no = (SELECT MAX(x.version_no) FROM change_review x WHERE x.cr_id = cr.cr_id)
-  LEFT JOIN employee ex ON ex.emp_id = rv.decided_by_emp_id
-  LEFT JOIN client_contact ccs ON ccs.contact_id = rv.consent_contact_id
-  LEFT JOIN change_history h ON h.review_id = rv.review_id
-  LEFT JOIN employee ap ON ap.emp_id = h.applied_by_emp_id
- ORDER BY p.project_code, cr.cr_no;
 
 -- ---------------------------------------------------------------------
 -- [S8] 시나리오 B: 직원별 프로젝트 평가 결과 + 역량개선계획 + 교육 신청·수료 현황

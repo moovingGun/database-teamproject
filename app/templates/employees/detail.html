@@ -27,7 +27,7 @@
 <div class="card">{% if skills %}<table><thead><tr><th>분류</th><th>기술</th><th>숙련도</th><th class="right">사용 경력</th><th>최근 사용</th></tr></thead><tbody>
 {% for s in skills %}<tr><td class="muted">{{ s.category }}</td><td>{{ s.skill_name }}</td><td>{{ '★' * s.proficiency }}{{ '☆' * (5 - s.proficiency) }}</td><td class="right">{{ s.years_used }}년</td><td>{{ s.last_used_date or '-' }}</td></tr>{% endfor %}
 </tbody></table>{% else %}<p class="muted">등록된 기술이 없습니다.</p>{% endif %}</div>
-<h2>프로젝트 참여 이력 (경력) <span class="muted small">— 데모 시나리오 3</span></h2>
+<h2>프로젝트 참여 이력 (경력)</h2>
 <div class="card">{% if career %}<table><thead><tr><th>프로젝트</th><th>발주처</th><th>직무</th><th>투입 기간</th><th class="right">투입률</th><th>상태</th></tr></thead><tbody>
 {% for a in career %}<tr><td><a href="{{ url_for('projects.detail', project_id=a.project_id) }}">{{ a.project_code }} {{ a.project_name }}</a></td><td>{{ a.client_name }}</td><td>{{ a.role_name }}</td><td>{{ a.start_date }} ~ {{ a.end_date }}</td><td class="right">{{ a.participation_rate }}%</td><td><span class="badge {{ a.project_status }}">{{ a.project_status }}</span></td></tr>{% endfor %}
 </tbody></table>{% else %}<p class="muted">참여 이력이 없습니다.</p>{% endif %}</div>

@@ -156,7 +156,7 @@ def report():
     if not _can_view_reports():
         abort(403)
     status = request.args.get("status", "")
-    # [데모 시나리오 S8] 직원별 평가 결과 + 역량개선계획 + 신청·수료 현황 (미신청 계획 포함)
+    # 직원별 평가 결과 + 역량개선계획 + 신청·수료 현황 (미신청 계획 포함)
     rows = db.query(f"SELECT * FROM v_training_plan {'WHERE plan_status = %s' if status else ''} ORDER BY emp_name",
                     (status,) if status else None)
     demand = db.query("""

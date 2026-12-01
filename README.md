@@ -53,7 +53,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | `.venv/bin/python scripts/gen_table_spec.py` | 테이블 정의서를 실제 DB 에서 재생성 |
 | `.venv/bin/python scripts/build_design_xlsx.py <예시 폴더> docs` | 11/09 제출용 표준용어·도메인·코드 정의서, CRUD 매트릭스 엑셀을 교수님 예시 양식에 생성 |
 | `.venv/bin/python scripts/build_table_spec_xlsx.py` | 11/09 제출용 테이블 정의서 + 비즈니스 로직 고도화 방안 엑셀(`docs/03-3`)을 실제 DB 에서 생성 |
-| `./scripts/collect_submissions.sh` | 제출 파일만 `docs/제출물/` 에 일정별로 다시 모음 (원본 복사) |
+| `./scripts/collect_submissions.sh` | 최종(4차) 제출 파일을 `docs/제출물/4차_최종보고_1207/` 에 다시 모음 (1~3차 폴더는 제출한 그대로 둠) |
+| `.venv/bin/python scripts/build_final_report.py` | 최종보고서 PDF 재생성 (구성도 · 성능 그래프 포함, `pip install markdown` · graphviz · Chrome 필요) |
 | `.venv/bin/python scripts/capture_screenshots.py` | 기능 화면 스크린샷 재촬영 (Chrome 필요) |
 | `.venv/bin/python scripts/gen_seed.py` | 시드 SQL 재생성 (고정 seed → 항상 같은 데이터) |
 
@@ -89,10 +90,10 @@ flowchart LR
 
 ```
 db/init/      00_privileges.sql   01_schema.sql (DDL)   02_logic.sql (프로시저·트리거·뷰)   03_seed.sql (테스트 데이터)   04_privileges.sql (앱 계정 권한)
-db/demo/      demo_scenarios.sql (S1~S8)   constraint_tests.sql (규칙 검증)
+db/demo/      demo_scenarios.sql (데모 1·2)   report_queries.sql (그 밖의 화면용 조회)   constraint_tests.sql (규칙 검증)   load_evidence.sql (적재 확인)
 db/perf/      perf_indexes.sql (성능 인덱스 비교)
 app/          auth · employees · projects · evaluations · reports · changes · training 블루프린트 + templates
-scripts/      시드·정의서·ERD·스크린샷·엑셀 생성기, smoke_test.sh · e2e_test.sh · perf_benchmark.py
+scripts/      시드·정의서·ERD·스크린샷·엑셀 생성기, smoke_test.sh · e2e_test.sh · perf_benchmark.py · build_final_report.py (최종보고서 PDF)
 docs/         산출물 문서, erd/ (ERD 이미지), screenshots/ (기능 화면), 제출물/ (일정별 제출 파일만 모음)
 ```
 
@@ -135,14 +136,14 @@ flowchart LR
 
 - 테이블 3개: `change_request` ─< `change_review`(차수) ─ `change_history`. 팀 초안 5개 중 승인·고객동의를 검토안에 합쳤습니다(1:1 관계라서).
 - 프로젝트의 **종료예정일**(`end_date`)과 **실제 종료일**(`actual_end_date`)을 분리했습니다. 변경요청은 종료예정일만 바꾸고, 투입 기간은 자동으로 늘리지 않습니다.
-- 화면: 프로젝트 상세의 변경요청 섹션, 변경요청 상세(`/changes/<id>`), 경영진 변경요청 현황(`/reports/changes`, 데모 S7).
+- 화면: 프로젝트 상세의 변경요청 섹션, 변경요청 상세(`/changes/<id>`), 경영진 변경요청 현황(`/reports/changes`, 데모 2).
 
 ### B. 프로젝트 평가 기반 역량 개선 및 교육 이수 관리
 
 - 테이블 4개: `training_course` ─< `training_session`, `development_plan`(직원 × 추천 과정) ─< `training_enrollment` >─ `training_session`. 교육 담당자는 `staff.is_training_manager` 로 지정합니다.
 - 팀 초안 대비 신청 테이블의 직원번호를 뺐습니다(계획에서 결정되는 이행 종속). 계획의 미신청·신청·수료 상태는 신청 이력에서 계산합니다.
 - 점수만으로 자동 배정하지 않고 담당자가 평가 의견·보유 기술을 보고 계획을 세웁니다. 수료는 기술등급을 바꾸지 않습니다.
-- 화면: 교육 관리(`/training`, 담당자), 내 교육(`/me/training`), 교육 이수 현황(`/reports/training`, 데모 S8).
+- 화면: 교육 관리(`/training`, 담당자), 내 교육(`/me/training`), 교육 이수 현황(`/reports/training`).
 
 ---
 
@@ -170,27 +171,21 @@ docker exec -i si_pms_db mysql -uroot -proot1234 --default-character-set=utf8mb4
 
 ## 데모 시나리오
 
-과제 요구는 ⌈조원 수 / 2⌉ 개 (2개 이상 테이블 조인). **8개** 를 준비했습니다. **S2 가 대표 시나리오** 이자 성능 실험 대상입니다.
-SQL 전문 [`db/demo/demo_scenarios.sql`](db/demo/demo_scenarios.sql) · 해설 [`docs/05_데모시나리오.md`](docs/05_데모시나리오.md) · 실행 결과 [`docs/05_데모시나리오_실행결과.txt`](docs/05_데모시나리오_실행결과.txt)
+과제 요구는 ⌈조원 수 / 2⌉ 개 (2개 이상 테이블 조인)이고 조원 3명이라 **2개** 입니다. **데모 1 이 대표 시나리오** 이자 성능 실험 대상입니다.
+SQL 전문 [`db/demo/demo_scenarios.sql`](db/demo/demo_scenarios.sql) · 해설과 시연 순서 [`docs/05_데모시나리오.md`](docs/05_데모시나리오.md) · 실행 결과 [`docs/05_데모시나리오_실행결과.txt`](docs/05_데모시나리오_실행결과.txt)
 
-| # | 시나리오 | 조인 | 화면 |
+| 데모 | 시나리오 | 조인 | 화면 |
 |---|---|---|---|
-| S1 | 경영진 대시보드 — 진행 중 프로젝트별 투입 인원·FTE·PM·직무 구성 | 5 | `/` |
-| **S2 ★** | **특정 시점(예: 2025-06-01)에 누가 어느 프로젝트에 어떤 직무로 있었는가** | 6 | `/reports/staffing` |
-| S3 | 개인별 경력관리 — 참여 이력 · 보유 기술 · 총 경력 | 7+3 | `/employees/<id>` |
-| S4 | 프로젝트 평가 종합 — 고객/PM/동료 평균, 가중 종합점수, 등급 | 6~10 | `/reports/evaluations` |
-| S5 | 인센티브 기초자료 — 연도별 개인 평균 점수 · 등급 · 지급 권고액 | 6 | `/reports/incentive` |
-| S6 | 투입 후보 검색 — 기간 가용성 + 기술 숙련도 + 등급 | 5 | `/employees` 필터 |
-| S7 | [A] 변경요청 처리 현황 — 최신 검토안·승인·동의·반영 전후 값 (미처리 포함) | 10 | `/reports/changes` |
-| S8 | [B] 평가 결과 + 역량개선계획 + 신청·수료 현황 (미신청 포함), 과정별 수요 | 9 | `/reports/training` |
+| **데모 1 ★** | **특정 시점(예: 2025-06-01)에 누가 어느 프로젝트에 어떤 직무로 있었는가** — 기본 업무 | 6개 테이블 | `/reports/staffing` |
+| **데모 2** | **[특화 A] 변경요청 처리 현황** — 최신 검토안·승인·동의·반영 전후 값 (미처리 포함) | 7개 테이블, 10번 참조 | `/reports/changes` |
 
-발표 데모 흐름은 [`docs/05_데모시나리오.md`](docs/05_데모시나리오.md) 마지막 절에 있습니다.
+설계 보고 때 데모 후보였던 나머지 조회 6개(대시보드, 개인 경력, 평가 종합, 인센티브, 투입 후보 검색, 교육 이수 현황)는 화면 기능으로 그대로 있고, SQL 은 [`db/demo/report_queries.sql`](db/demo/report_queries.sql) 에 모아 두었습니다.
 
 ---
 
 ## 성능 실험
 
-S2 질의를 **투입 100만 건** 에서 세 조건으로 비교했습니다 (각 5회 측정 중앙값, ms). 상세: [`docs/06_성능향상기법_실험.md`](docs/06_성능향상기법_실험.md)
+데모 1 질의를 **투입 100만 건** 에서 세 조건으로 비교했습니다 (각 5회 측정 중앙값, ms). 상세: [`docs/06_성능향상기법_실험.md`](docs/06_성능향상기법_실험.md)
 
 | 기준일 | A. 인덱스 없음 | B. 복합 `(end_date, start_date)` | C. 커버링 인덱스 | C 개선 |
 |---|---:|---:|---:|---:|
@@ -216,7 +211,8 @@ S2 질의를 **투입 100만 건** 에서 세 조건으로 비교했습니다 (�
 | | | CRUD Matrix | [`docs/04_CRUD매트릭스.md`](docs/04_CRUD매트릭스.md) |
 | **11/23 (월)** | 구축 보고 20% | 생성·적재 스크립트 | [`db/init/`](db/init/) |
 | | | 적재 증빙 | [`docs/05_데모시나리오_실행결과.txt`](docs/05_데모시나리오_실행결과.txt), [`docs/screenshots/`](docs/screenshots/) |
-| **12/07 (월)** | 최종보고서 20% | 시스템 아키텍처 | 이 README §구조 |
+| **12/07 (월)** | 최종보고서 20% | **최종보고서 (제출본)** | [`docs/10_최종보고서.pdf`](docs/10_최종보고서.pdf) — 원본 [`docs/10_최종보고서.md`](docs/10_최종보고서.md), `scripts/build_final_report.py` 로 생성 |
+| | | 시스템 아키텍처 | 최종보고서 2장, 이 README §구조 |
 | | | 데모 시나리오 (SQL) | [`docs/05_데모시나리오.md`](docs/05_데모시나리오.md) |
 | | | 성능 향상 기법 및 실험 결과 | [`docs/06_성능향상기법_실험.md`](docs/06_성능향상기법_실험.md) |
 | | | 핵심 설계 결정 보고서 | [`docs/07_핵심설계결정.md`](docs/07_핵심설계결정.md) |
@@ -240,7 +236,7 @@ S2 질의를 **투입 100만 건** 에서 세 조건으로 비교했습니다 (�
 
 `scripts/capture_screenshots.py` 로 시드 데이터 상태에서 자동 촬영했습니다. 전체 목록은 [`docs/screenshots/`](docs/screenshots/).
 
-| 경영진 대시보드 (S1) | 시점별 투입 현황 (S2) |
+| 경영진 대시보드 | 시점별 투입 현황 (데모 1) |
 |---|---|
 | ![](docs/screenshots/10_exec_dashboard.jpg) | ![](docs/screenshots/14_staffing_at_date.jpg) |
 | **투입 규칙 거부 (BR-05)** | **회원가입 ID 중복 확인** |
@@ -256,9 +252,10 @@ S2 질의를 **투입 100만 건** 에서 세 조건으로 비교했습니다 (�
 
 - [ ] **10/26 제출** — 엑셀 요구사항 정의서의 조 번호·팀원 정보 확인 후 LMS 제출
 - [x] **가정값 결정** — `docs/01-2_팀확인사항_추적표.xlsx` '팀 확인 필요 사항' 24개의 결정 내용(노란 칸) 기록. 팀원 공유 후 이견이 있으면 수정
-- [x] **시나리오 선택** — 특화 A·B 둘 다, 대표 S2 로 확정 ([`docs/08_시나리오_선정.md`](docs/08_시나리오_선정.md)). 발표 시연 개수(8개 / 4개)만 12/07 전 결정
+- [x] **시나리오 선택** — 특화 A·B 둘 다. 최종 데모는 2개로 확정: 데모 1 특정 시점 투입 현황(대표), 데모 2 변경요청 처리 현황 ([`docs/08_시나리오_선정.md`](docs/08_시나리오_선정.md))
 - [x] **PM 평가의 공백** — PM 은 PM 평가 대상이 아님으로 결정 (시나리오 정의상 팀원만, 엑셀 Q13)
 - [x] **보고서 양식 (11/09)** — 표준용어·도메인·코드 정의서, CRUD 매트릭스를 교수님 예시 양식 엑셀로 생성 (`docs/03-1`, `03-2`). 테이블 정의서 + 고도화 방안은 `docs/03-3`. ERD 는 양식 없음 → `docs/erd/*.png` 제출
-- [ ] **보고서 양식 (11/23·12/07)** — 구축·최종 보고서를 수업 양식으로 옮기기
+- [x] **최종보고서 (12/07)** — [`docs/10_최종보고서.pdf`](docs/10_최종보고서.pdf), 제출 파일은 `docs/제출물/4차_최종보고_1207/`
+- [ ] **제출 전** — 최종보고서 표지의 조 · 팀원 칸을 `docs/10_최종보고서.md` 에서 채우고 다시 생성
 
 <sub>기술 스택: MySQL 8.0 (Docker) · Python 3 · Flask · PyMySQL · 서버 렌더링. 비밀번호는 PBKDF2-SHA256 해시, 주민등록번호는 화면 마스킹, 모든 쿼리는 파라미터 바인딩. 같은 내용의 HTML 버전: `docs/팀가이드.html`</sub>
