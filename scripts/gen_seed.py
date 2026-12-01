@@ -205,6 +205,27 @@ for i, (dept, _) in enumerate(staff_plan):
         employees[-1]["trainer"] = 1; random.choice(titles[dept][1:]); eid += 1; continue
     employees.append(make_emp(eid, "STAFF", role=role, dept=dept, title=title)); eid += 1
 assert len(employees) == 100
+
+# 주민등록번호 보정 — 난수를 쓰지 않으므로 다른 데이터는 그대로 유지된다
+#  1) 생년: 입사일·경력 기산일 중 빠른 날 기준으로 학력별 최소 나이(고졸 19 ~ 박사 28) 이상이 되게 앞당김
+#  2) 마지막 자리: 실제 검증식과 어긋나게 하여 실존 번호가 될 수 없게 함 (테스트 데이터)
+MIN_AGE = {"고졸": 19, "전문학사": 21, "학사": 23, "석사": 25, "박사": 28}
+for e in employees:
+    front, back = e["rrn"].split("-")
+    birth_year = (1900 if back[0] in "12" else 2000) + int(front[:2])
+    anchor = min(d for d in (e["hire"], e["career_start"]) if d)
+    latest = anchor.year - MIN_AGE[e["edu"]] - 1           # 그해 생일 전이어도 최소 나이를 넘도록 1년 여유
+    if birth_year > latest:
+        birth_year = latest - e["emp_id"] % 4
+    mmdd = front[2:]
+    if mmdd == "0229" and not (birth_year % 4 == 0 and (birth_year % 100 != 0 or birth_year % 400 == 0)):
+        mmdd = "0228"
+    g = (1 if birth_year < 2000 else 3) + (0 if back[0] in "13" else 1)
+    d12 = f"{birth_year % 100:02d}{mmdd}{g}{back[1:6]}"
+    check = (11 - sum(int(x) * w for x, w in zip(d12, [2, 3, 4, 5, 6, 7, 8, 9, 2, 3, 4, 5])) % 11) % 10
+    last = int(back[6]) if int(back[6]) != check else (check + 1) % 10
+    e["rrn"] = f"{d12[:6]}-{d12[6:]}{last}"
+assert len({e["rrn"] for e in employees}) == 100
 EMP = {e["emp_id"]: e for e in employees}
 DEVS = [e for e in employees if e["type"] == "DEV"]
 pw_hash = generate_password_hash(DEMO_PASSWORD, method="pbkdf2:sha256")
