@@ -1,6 +1,6 @@
 -- =====================================================================
 --  비즈니스 규칙(트리거/제약) 검증 스크립트  — 구축 보고 "제약조건 동작 증빙"
---  실행: docker exec -i si_pms_db mysql -uroot -proot1234 --default-character-set=utf8mb4 --force si_pms < db/demo/constraint_tests.sql
+--  실행: docker exec -i si_pms_db mysql -uroot -p"$DB_ROOT_PW" --default-character-set=utf8mb4 --force si_pms < db/demo/constraint_tests.sql
 --  * "→ 거부" 테스트는 ERROR 가 출력되어야 정상이며, --force 로 오류 후에도 계속 실행됨
 --  * 마지막 ROLLBACK 으로 데이터는 원상 복구
 -- =====================================================================

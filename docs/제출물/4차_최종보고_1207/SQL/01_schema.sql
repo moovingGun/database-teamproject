@@ -2,7 +2,7 @@ SET NAMES utf8mb4;
 -- =====================================================================
 --  SI 프로젝트 인력·평가 관리 시스템 (SI-PMS)  -  스키마 생성 스크립트
 --  DBMS : MySQL 8.0 (InnoDB, utf8mb4)
---  ERD  : docs/02_ERD.md (Information Engineering 표기법) 와 1:1 대응
+--  ERD  : DA# 모델(.damx, IE 표기법)과 1:1 대응
 --  실행 : mysql -u root -p < db/init/01_schema.sql
 -- ---------------------------------------------------------------------
 --  설계 원칙
@@ -13,7 +13,7 @@ SET NAMES utf8mb4;
 --       프로젝트-기술     -> project_skill
 --       개발자-프로젝트   -> assignment (투입 이력 보존)
 --   * 1:N 관계에서 Total:Total 참여 지양 (1측은 항상 Partial 로 설계)
---   * 모든 컬럼에 COMMENT 를 부여 -> docs/03_테이블정의서.md 자동 생성
+--   * 모든 컬럼에 COMMENT 를 부여 -> 테이블정의서 작성에 활용
 -- =====================================================================
 CREATE DATABASE IF NOT EXISTS si_pms
   DEFAULT CHARACTER SET utf8mb4
@@ -200,7 +200,7 @@ CREATE TABLE assignment (
   CONSTRAINT fk_assign_project   FOREIGN KEY (project_id) REFERENCES project (project_id),
   CONSTRAINT fk_assign_developer FOREIGN KEY (emp_id)     REFERENCES developer (emp_id),
   CONSTRAINT fk_assign_role      FOREIGN KEY (role_id)    REFERENCES job_role (role_id),
-  -- [성능 향상 기법] 시점 질의(start_date <= :d AND end_date >= :d) 용 커버링 인덱스 (실험: docs/06_성능향상기법_실험.md)
+  -- [성능 향상 기법] 시점 질의(start_date <= :d AND end_date >= :d) 용 커버링 인덱스
   INDEX idx_assignment_period (end_date, start_date, project_id, emp_id, role_id, participation_rate),
   CONSTRAINT chk_assign_period CHECK (start_date <= end_date),
   CONSTRAINT chk_assign_rate   CHECK (participation_rate BETWEEN 10 AND 100)
@@ -304,7 +304,7 @@ CREATE TABLE grade_history (
 -- 7. [조별 특화 시나리오 A] 고객사 변경요청 및 승인 관리
 --    변경요청(1) ─< 검토안(N, 재검토 시 버전 증가) ─ 적용이력(0..1)
 --    팀 초안의 5개 엔티티(요청·영향분석·승인·고객동의·적용) 중
---    승인·고객동의는 검토안 1건당 1회씩만 일어나는 1:1 정보라 검토안에 통합 (docs/07 D-11)
+--    승인·고객동의는 검토안 1건당 1회씩만 일어나는 1:1 정보라 검토안에 통합
 -- ---------------------------------------------------------------------
 CREATE TABLE change_request (
   cr_id              INT           NOT NULL AUTO_INCREMENT COMMENT '변경요청 ID (PK)',
@@ -372,7 +372,7 @@ CREATE TABLE change_history (
 -- 8. [조별 특화 시나리오 B] 프로젝트 평가 기반 역량 개선 및 교육 이수 관리
 --    교육과정(1) ─< 교육일정(N)        역량개선계획(N) >─ 교육과정(1, 추천)
 --    역량개선계획(1) ─< 교육신청·이수(N) >─ 교육일정(1)
---    신청 테이블에는 직원번호를 두지 않음 (계획에서 결정되는 이행 종속 제거, docs/07 D-12)
+--    신청 테이블에는 직원번호를 두지 않음 (계획에서 결정되는 이행 종속 제거)
 -- ---------------------------------------------------------------------
 CREATE TABLE training_course (
   course_id   INT          NOT NULL AUTO_INCREMENT COMMENT '교육과정 ID (PK)',

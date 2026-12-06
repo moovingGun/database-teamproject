@@ -24,10 +24,16 @@ def me():
     return redirect(url_for("employees.detail", emp_id=_me()))
 
 
+def _own_rrn():
+    """v_employee 는 마스킹 값만 준다. 본인 화면에서만 본인 행의 주민등록번호 원본을 따로 읽는다."""
+    return db.query("SELECT resident_reg_no FROM employee WHERE emp_id = %s", (_me(),), one=True)["resident_reg_no"]
+
+
 @bp.route("/me/edit", methods=["GET", "POST"])
 @login_required
 def edit_me():
     emp = db.query("SELECT * FROM v_employee WHERE emp_id = %s", (_me(),), one=True)
+    emp["resident_reg_no"] = _own_rrn()
     if request.method == "POST":
         f = request.form
         try:
@@ -128,6 +134,8 @@ def detail(emp_id):
     emp = db.query("SELECT * FROM v_employee WHERE emp_id = %s", (emp_id,), one=True)
     if not emp:
         abort(404)
+    if emp_id == _me():
+        emp["resident_reg_no"] = _own_rrn()
     skills = db.query("""SELECT es.*, s.skill_name, s.category FROM employee_skill es JOIN skill s ON s.skill_id = es.skill_id
                          WHERE es.emp_id = %s ORDER BY es.proficiency DESC, s.skill_name""", (emp_id,))
     # 개인별 경력(프로젝트 참여 이력)

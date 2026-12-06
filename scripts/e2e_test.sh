@@ -5,7 +5,7 @@
 set -u
 B=${1:-http://127.0.0.1:5001}
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-q() { docker exec -i si_pms_db mysql -uroot -proot1234 --default-character-set=utf8mb4 -N si_pms -e "$1" 2>/dev/null; }
+q() { docker exec -i si_pms_db mysql -uroot -p"${DB_ROOT_PW:?DB_ROOT_PW 를 설정하세요}" --default-character-set=utf8mb4 -N si_pms -e "$1" 2>/dev/null; }
 flash() { grep -o '<div class="flash [a-z]*">[^<]*' "$T/p" | sed 's/<div class="flash //; s/">/ | /'; }
 login() { curl -s -c "$T/$1" -o /dev/null "$B/auth/login"; curl -s -b "$T/$1" -c "$T/$1" -o /dev/null -d "login_id=$1&password=${2:-pass1234}" "$B/auth/login"; }
 post() { local u=$1 path=$2; shift 2; curl -s -b "$T/$u" -c "$T/$u" -o "$T/p" -L "$@" "$B$path"; flash; }
