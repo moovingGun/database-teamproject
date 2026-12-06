@@ -2,7 +2,7 @@
 --  화면용 조회 질의 6개 (데모 시나리오 아님 — 참고용)
 --  최종 데모 시나리오 2개는 db/demo/demo_scenarios.sql 에 있다. 아래는 웹 화면이 쓰는 나머지 조회 질의로,
 --  설계 보고(11/09) 때 S1·S3~S6·S8 로 부르던 것을 번호 그대로 옮겼다.
---  실행: docker exec -i si_pms_db mysql -t -uroot -proot1234 --default-character-set=utf8mb4 si_pms < db/demo/report_queries.sql
+--  실행: docker exec -i si_pms_db mysql -t -uroot -p"$DB_ROOT_PW" --default-character-set=utf8mb4 si_pms < db/demo/report_queries.sql
 -- =====================================================================
 SET NAMES utf8mb4;
 USE si_pms;

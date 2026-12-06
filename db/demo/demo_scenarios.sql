@@ -1,9 +1,9 @@
 -- =====================================================================
---  데모 시나리오 2개  (과제 가이드라인: ⌈조원 3명 / 2⌉ = 2개, 모두 2개 이상 테이블 조인)
+--  데모 시나리오 2개  (과제 가이드라인: ⌈조원 4명 / 2⌉ = 2개, 모두 2개 이상 테이블 조인)
 --    데모 1 ★  특정 시점 투입 현황          기본 업무(Problem Description) · 대표 시나리오 · 성능 향상 기법 적용
 --    데모 2    고객사 변경요청 처리 현황     조별 특화 비즈니스 로직 A
---  실행: docker exec -i si_pms_db mysql -t -uroot -proot1234 --default-character-set=utf8mb4 si_pms < db/demo/demo_scenarios.sql
---  해설: docs/05_데모시나리오.md  ·  성능 실험: scripts/perf_benchmark.py, docs/06_성능향상기법_실험.md
+--  실행: docker exec -i si_pms_db mysql -t -uroot -p"$DB_ROOT_PW" --default-character-set=utf8mb4 si_pms < db/demo/demo_scenarios.sql
+--  해설: 최종보고서 3장  ·  성능 실험: scripts/perf_benchmark.py, 최종보고서 4장
 --  (설계 보고 때의 S2 가 데모 1, S7 이 데모 2 이다. 그 밖의 화면용 조회 질의는 db/demo/report_queries.sql)
 -- =====================================================================
 SET NAMES utf8mb4;

@@ -46,15 +46,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 | 명령 | 용도 |
 |---|---|
 | `./db/reset.sh` | DB 를 초기 시드 상태로 재적재 (컨테이너 유지) |
-| `./scripts/smoke_test.sh` | 4개 역할로 전 화면 호출 점검 (데이터 변경 없음) |
-| `./scripts/e2e_test.sh` | 가입·평가·투입·변경요청·교육 쓰기 흐름 점검 (끝나면 `./db/reset.sh`) |
+| `DB_ROOT_PW=root1234 ./scripts/smoke_test.sh` | 4개 역할로 전 화면 호출 점검 (데이터 변경 없음). `DB_ROOT_PW` 는 `docker-compose.yml` 의 `MYSQL_ROOT_PASSWORD` 값 |
+| `DB_ROOT_PW=root1234 ./scripts/e2e_test.sh` | 가입·평가·투입·변경요청·교육 쓰기 흐름 점검 (끝나면 `./db/reset.sh`) |
 | `docker exec -i si_pms_db mysql -uroot -proot1234 --default-character-set=utf8mb4 --force si_pms < db/demo/constraint_tests.sql` | 규칙 위반 거부 증빙 (ROLLBACK, 데이터 변경 없음) |
 | `.venv/bin/python scripts/gen_erd.py` | ERD 이미지 재생성 (`brew install graphviz` 필요) |
 | `.venv/bin/python scripts/gen_table_spec.py` | 테이블 정의서를 실제 DB 에서 재생성 |
 | `.venv/bin/python scripts/build_design_xlsx.py <예시 폴더> docs` | 11/09 제출용 표준용어·도메인·코드 정의서, CRUD 매트릭스 엑셀을 교수님 예시 양식에 생성 |
 | `.venv/bin/python scripts/build_table_spec_xlsx.py` | 11/09 제출용 테이블 정의서 + 비즈니스 로직 고도화 방안 엑셀(`docs/03-3`)을 실제 DB 에서 생성 |
-| `./scripts/collect_submissions.sh` | 최종(4차) 제출 파일을 `docs/제출물/4차_최종보고_1207/` 에 다시 모음 (1~3차 폴더는 제출한 그대로 둠) |
-| `.venv/bin/python scripts/build_final_report.py` | 최종보고서 PDF 재생성 (구성도 · 성능 그래프 포함, `pip install markdown` · graphviz · Chrome 필요) |
+| `.venv/bin/python scripts/build_final_report.py` | 최종보고서 원고 PDF(`docs/10_최종보고서.pdf`) 재생성 (구성도 · 성능 그래프 포함, `pip install markdown` · graphviz · Chrome 필요) |
 | `.venv/bin/python scripts/capture_screenshots.py` | 기능 화면 스크린샷 재촬영 (Chrome 필요) |
 | `.venv/bin/python scripts/gen_seed.py` | 시드 SQL 재생성 (고정 seed → 항상 같은 데이터) |
 
@@ -171,7 +170,7 @@ docker exec -i si_pms_db mysql -uroot -proot1234 --default-character-set=utf8mb4
 
 ## 데모 시나리오
 
-과제 요구는 ⌈조원 수 / 2⌉ 개 (2개 이상 테이블 조인)이고 조원 3명이라 **2개** 입니다. **데모 1 이 대표 시나리오** 이자 성능 실험 대상입니다.
+과제 요구는 ⌈조원 수 / 2⌉ 개 (2개 이상 테이블 조인)이고 조원 4명이라 **2개** 입니다. **데모 1 이 대표 시나리오** 이자 성능 실험 대상입니다.
 SQL 전문 [`db/demo/demo_scenarios.sql`](db/demo/demo_scenarios.sql) · 해설과 시연 순서 [`docs/05_데모시나리오.md`](docs/05_데모시나리오.md) · 실행 결과 [`docs/05_데모시나리오_실행결과.txt`](docs/05_데모시나리오_실행결과.txt)
 
 | 데모 | 시나리오 | 조인 | 화면 |
@@ -211,7 +210,7 @@ SQL 전문 [`db/demo/demo_scenarios.sql`](db/demo/demo_scenarios.sql) · 해설�
 | | | CRUD Matrix | [`docs/04_CRUD매트릭스.md`](docs/04_CRUD매트릭스.md) |
 | **11/23 (월)** | 구축 보고 20% | 생성·적재 스크립트 | [`db/init/`](db/init/) |
 | | | 적재 증빙 | [`docs/05_데모시나리오_실행결과.txt`](docs/05_데모시나리오_실행결과.txt), [`docs/screenshots/`](docs/screenshots/) |
-| **12/07 (월)** | 최종보고서 20% | **최종보고서 (제출본)** | [`docs/10_최종보고서.pdf`](docs/10_최종보고서.pdf) — 원본 [`docs/10_최종보고서.md`](docs/10_최종보고서.md), `scripts/build_final_report.py` 로 생성 |
+| **12/07 (월)** | 최종보고서 20% | **최종보고서 (제출본)** | [`docs/제출물/4차_최종보고_1207/최종보고서.pdf`](docs/제출물/4차_최종보고_1207/최종보고서.pdf) — 3조가 LMS 에 낸 그대로. 원고는 [`docs/10_최종보고서.md`](docs/10_최종보고서.md) |
 | | | 시스템 아키텍처 | 최종보고서 2장, 이 README §구조 |
 | | | 데모 시나리오 (SQL) | [`docs/05_데모시나리오.md`](docs/05_데모시나리오.md) |
 | | | 성능 향상 기법 및 실험 결과 | [`docs/06_성능향상기법_실험.md`](docs/06_성능향상기법_실험.md) |
@@ -255,7 +254,6 @@ SQL 전문 [`db/demo/demo_scenarios.sql`](db/demo/demo_scenarios.sql) · 해설�
 - [x] **시나리오 선택** — 특화 A·B 둘 다. 최종 데모는 2개로 확정: 데모 1 특정 시점 투입 현황(대표), 데모 2 변경요청 처리 현황 ([`docs/08_시나리오_선정.md`](docs/08_시나리오_선정.md))
 - [x] **PM 평가의 공백** — PM 은 PM 평가 대상이 아님으로 결정 (시나리오 정의상 팀원만, 엑셀 Q13)
 - [x] **보고서 양식 (11/09)** — 표준용어·도메인·코드 정의서, CRUD 매트릭스를 교수님 예시 양식 엑셀로 생성 (`docs/03-1`, `03-2`). 테이블 정의서 + 고도화 방안은 `docs/03-3`. ERD 는 양식 없음 → `docs/erd/*.png` 제출
-- [x] **최종보고서 (12/07)** — [`docs/10_최종보고서.pdf`](docs/10_최종보고서.pdf), 제출 파일은 `docs/제출물/4차_최종보고_1207/`
-- [ ] **제출 전** — 최종보고서 표지의 조 · 팀원 칸을 `docs/10_최종보고서.md` 에서 채우고 다시 생성
+- [x] **최종 제출 (12/07)** — 3조 제출 완료. 낸 파일 그대로 `docs/제출물/4차_최종보고_1207/` 에 보존
 
 <sub>기술 스택: MySQL 8.0 (Docker) · Python 3 · Flask · PyMySQL · 서버 렌더링. 비밀번호는 PBKDF2-SHA256 해시, 주민등록번호는 화면 마스킹, 모든 쿼리는 파라미터 바인딩. 같은 내용의 HTML 버전: `docs/팀가이드.html`</sub>

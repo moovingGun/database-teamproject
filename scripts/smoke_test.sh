@@ -6,7 +6,7 @@ set -u
 B=${1:-http://127.0.0.1:5001}
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 fail=0
-q() { docker exec -i si_pms_db mysql -uroot -proot1234 --default-character-set=utf8mb4 -N si_pms -e "$1" 2>/dev/null; }
+q() { docker exec -i si_pms_db mysql -uroot -p"${DB_ROOT_PW:?DB_ROOT_PW 를 설정하세요}" --default-character-set=utf8mb4 -N si_pms -e "$1" 2>/dev/null; }
 # 프로젝트 번호는 시드 생성 결과에 따라 바뀌므로 DB 에서 찾는다
 PM_INPROG=$(q "SELECT a.project_id FROM assignment a JOIN job_role r USING(role_id) JOIN project p USING(project_id) WHERE a.emp_id=3 AND r.role_code='PM' AND p.status='IN_PROGRESS' LIMIT 1")
 PM_DONE=$(q "SELECT a.project_id FROM assignment a JOIN job_role r USING(role_id) JOIN project p USING(project_id) WHERE a.emp_id=3 AND r.role_code='PM' AND p.status='COMPLETED' LIMIT 1")

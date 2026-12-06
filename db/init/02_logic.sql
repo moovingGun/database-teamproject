@@ -1,9 +1,9 @@
 SET NAMES utf8mb4;
 -- =====================================================================
 --  SI-PMS  -  비즈니스 규칙 계층 (프로시저 · 트리거 · 뷰)
---  실행 순서 : 01_schema.sql → 02_logic.sql → 03_seed.sql
+--  실행 순서 : 01_schema.sql → 02_logic.sql → 03_seed.sql → 04_privileges.sql
 -- ---------------------------------------------------------------------
---  비즈니스 규칙(BR) 목록  (docs/01_요구사항정의서.md 와 번호 일치)
+--  비즈니스 규칙(BR) 목록  (테이블정의서 '비즈니스 로직 고도화 방안' 시트와 번호 일치)
 --   BR-01 프로젝트에는 개발자(developer 서브타입)만 투입 가능
 --   BR-02 사번/프로젝트번호는 규칙에 따라 자동 채번 (E+YY+NNNN / P+YYYY-NNN)
 --   BR-03 투입 기간은 프로젝트 기간 내여야 함
@@ -672,7 +672,7 @@ DELIMITER ;
 -- 뷰 : 슈퍼타입-서브타입 통합 조회, 투입 상세, 평가 점수, 인센티브 산정
 -- ---------------------------------------------------------------------
 CREATE VIEW v_employee AS
-SELECT e.emp_id, e.emp_no, e.emp_name, e.resident_reg_no,
+SELECT e.emp_id, e.emp_no, e.emp_name,
        CONCAT(LEFT(e.resident_reg_no, 8), '******') AS rrn_masked,
        e.education_level, e.hire_date, e.emp_type, e.email, e.phone, e.status,
        d.skill_grade, d.career_start_date, d.grade_updated_at,
